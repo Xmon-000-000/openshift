@@ -1,0 +1,96 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: frontend
+  namespace: jmoreno25-dev
+  labels:
+    app: nginx
+    prueba: uno
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      volumes:
+        - name: index
+          configMap:
+            name: index-http
+            defaultMode: 420
+        - name: kk
+          configMap:
+            name: kk-config
+            defaultMode: 420
+      containers:
+        - name: nginx
+          image: 'registry.access.redhat.com/rhscl/httpd-24-rhel7:2.4-220'
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          resources: {}
+          volumeMounts:
+            - name: index
+              readOnly: true
+              mountPath: /opt/rh/httpd24/root/var/www/html/
+            - name: kk
+              readOnly: true
+              mountPath: /etc/systemd/system/kk.txt
+              subPath: kk.txt
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          imagePullPolicy: IfNotPresent
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      securityContext: {}
+      schedulerName: default-scheduler
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  revisionHistoryLimit: 10
+  progressDeadlineSeconds: 600
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: frontend-svc
+  namespace: jmoreno25-dev
+spec:
+  ipFamilies:
+    - IPv4
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+      nodePort: 30111
+  internalTrafficPolicy: Cluster
+  type: NodePort
+  ipFamilyPolicy: SingleStack
+  sessionAffinity: None
+  selector:
+    app: nginx
+---
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: frontend-svc
+  namespace: jmoreno25-dev
+  annotations:
+    openshift.io/host.generated: 'true'
+spec:
+  host: frontend-svc-jmoreno25-dev.apps.rm2.thpm.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: frontend-svc
+    weight: 100
+  port:
+    targetPort: 8080
+  wildcardPolicy: None
+

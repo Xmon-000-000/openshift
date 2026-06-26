@@ -1,0 +1,68 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: odoo-secret
+  namespace: jmoreno25-dev
+type: Opaque
+data:
+  username: bXl1c2VyCg==
+  password: bXlwYXNzd29yZAo=
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  namespace: jmoreno25-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      deploymentconfig: odoo
+  template:
+    metadata:
+      labels:
+        deploymentconfig: odoo
+    spec:
+      containers:
+      - env:
+        - name: POSTGRES_DB
+          value: postgres
+        - name: PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: odoo-secret
+              key: password
+        - name: USER
+          valueFrom:
+            secretKeyRef:
+              name: odoo-secret
+              key: username
+        - name: DB_HOST
+          value: edoo-postgrees
+        - name: HOST
+          value: edoo-postgrees
+        image: odoo
+        imagePullPolicy: Always
+        name: odoo
+        ports:
+        - containerPort: 8069
+          protocol: TCP
+        - containerPort: 8071
+          protocol: TCP
+        - containerPort: 8072
+          protocol: TCP
+        resources: {}
+        volumeMounts:
+        - mountPath: /mnt/extra-addons
+          name: odoo-volume-1
+        - mountPath: /var/lib/odoo
+          name: odoo-volume-2
+      volumes:
+      - emptyDir: {}
+        name: odoo-volume-1
+      - emptyDir: {}
+        name: odoo-volume-2
+  test: false
+  triggers:
+  - type: ConfigChange

@@ -1,0 +1,29 @@
+1- Podemos usar algunos repositorios distintos a Docker donde hay imágenes ya preparadas para Openshift.
+
+Los principales repositorios donde podemos encontrar imagenes openshift son:
+
+registry.redhat.io
+
+quay.io
+
+Puedes buscar en esos repositorios para encontrar la que necesitas.
+
+Por ejemplo, si queremos la de Apache (httpd en docker hub)  podemos usar las siguientes imágenes:
+
+quay.io/fedora/httpd-24
+
+registry.access.redhat.com/rhscl/httpd-24-rhel7:2.4-220
+
+
+
+2-  Podemos usar imagenes existentes dentro del propio Openshift
+
+En el proyecto "openshift" podemos encontrar varias imágenes internas que podemos usar. Por ejemplo hay una de apache (httpd).
+
+Para ver estas imágenes podemos usar el comando:
+
+   oc get is -n openshift
+
+Por ejemplo,la imagen  de apache es:
+
+default-route-openshift-image-registry.apps.sandbox-m2.ll9k.p1.openshiftapps.com/openshift/httpd

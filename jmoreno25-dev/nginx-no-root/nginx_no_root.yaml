@@ -1,0 +1,49 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-no-root
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-no-root
+  template:
+    metadata:
+      labels:
+        app: nginx-no-root
+    spec:
+      containers:
+      - name: nginx-no-root
+        image: lj27qd/nginx-no-root:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-no-root
+  namespace: jmoreno25-dev
+spec:
+  selector:
+    app: nginx-no-root
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  labels:
+    app: nginx-no-root
+    app.kubernetes.io/part-of: odoo
+  name: nginx-no-root
+  namespace: jmoreno25-dev
+spec:
+  host: nginx-no-root-jmoreno25-dev.apps.rm2.thpm.p1.openshiftapps.com
+  port:
+    targetPort: 8080 
+  to:
+    kind: Service
+    name: nginx-no-root

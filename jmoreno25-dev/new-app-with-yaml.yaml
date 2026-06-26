@@ -1,0 +1,84 @@
+apiVersion: v1
+items:
+- apiVersion: image.openshift.io/v1
+  kind: ImageStream
+  metadata:
+    annotations:
+      openshift.io/generated-by: OpenShiftNewApp
+    labels:
+      app: new-app-with-yaml
+      app.kubernetes.io/component: new-app-with-yaml
+      app.kubernetes.io/instance: new-app-with-yaml
+      milabel: otramas
+    name: new-app-with-yaml
+  spec:
+    lookupPolicy:
+      local: false
+    tags:
+    - annotations:
+        openshift.io/imported-from: nginx
+      from:
+        kind: DockerImage
+        name: nginx
+      generation: null
+      importPolicy:
+        importMode: Legacy
+      name: latest
+      referencePolicy:
+        type: ""
+  status:
+    dockerImageRepository: ""
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"new-app-with-yaml:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"new-app-with-yaml\")].image"}]'
+      openshift.io/generated-by: OpenShiftNewApp
+    labels:
+      app: new-app-with-yaml
+      app.kubernetes.io/component: new-app-with-yaml
+      app.kubernetes.io/instance: new-app-with-yaml
+    name: new-app-with-yaml
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        deployment: new-app-with-yaml
+    strategy: {}
+    template:
+      metadata:
+        annotations:
+          openshift.io/generated-by: OpenShiftNewApp
+        labels:
+          deployment: new-app-with-yaml
+      spec:
+        containers:
+        - image: ' '
+          name: new-app-with-yaml
+          ports:
+          - containerPort: 80
+            protocol: TCP
+          resources: {}
+  status: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      openshift.io/generated-by: OpenShiftNewApp
+    labels:
+      app: new-app-with-yaml
+      app.kubernetes.io/component: new-app-with-yaml
+      app.kubernetes.io/instance: new-app-with-yaml
+    name: new-app-with-yaml
+  spec:
+    ports:
+    - name: 80-tcp
+      port: 80
+      protocol: TCP
+      targetPort: 80
+    selector:
+      deployment: new-app-with-yaml
+  status:
+    loadBalancer: {}
+kind: List
+metadata: {}
